@@ -38,11 +38,43 @@ class dbConnection
     public function getAllTasks(): array
     {
         //$this->createDummyRecord();
-        $sql = "SELECT * FROM tasks;";
-        $stmt = $this->pdo->query($sql);
-        $tasks = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        try {
+            $sql = "SELECT * FROM tasks;";
+            $stmt = $this->pdo->query($sql);
+            $tasks = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        return $tasks;
+            return $tasks;
+        } catch (PDOException $e) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo $e->getMessage();
+            exit;
+        }
+    }
+
+    public function getTaskById(int $id): array
+    {
+
+        //$this->createDummyRecord();
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM tasks WHERE id = :id");
+            $stmt->execute(["id" => $id]);
+            $task = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($task === false) {
+                http_response_code(404);
+                header('Content-Type: application/json; charset=utf-8');
+                echo "入力されたIDのレコードが存在しません";
+                exit;
+            }
+
+            return $task;
+        } catch (PDOException $e) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo $e->getMessage();
+            exit;
+        }
     }
 
     public function AddTask(string $name): void
@@ -53,10 +85,6 @@ class dbConnection
             $stmt = $this->pdo->prepare('INSERT INTO tasks (name, status) VALUES (:name, "todo")');
             $stmt->execute(["name" => $name]);
         } catch (PDOException $e) {
-            http_response_code(400);
-            header('Content-Type: application/json; charset=utf-8');
-            echo $e->getMessage();
-            exit;
         }
 
         http_response_code(200);

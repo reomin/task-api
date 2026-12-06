@@ -18,7 +18,7 @@ class TaskController
         exit;
     }
 
-    //POST   /tasks        タスク作成（bodyからtitleを受け取る）
+    //POST   /tasks タスク作成（bodyからtitleを受け取る）
     public function store(): void
     {
         $httpBody = file_get_contents('php://input');
@@ -32,6 +32,18 @@ class TaskController
 
         $db = new dbConnection();
         $db->AddTask($name);
+    }
+
+    ///GET /tasks/:id タスク詳細を取得
+    public function show(int $id): void
+    {
+        $db = new dbConnection();
+        $task = $db->getTaskById($id);
+
+        http_response_code(200);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($task, JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
 

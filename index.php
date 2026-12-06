@@ -16,6 +16,7 @@ $router = new Route();
 $router->get('/tasks', [TaskController::class, 'index']);
 $router->post('/tasks', [TaskController::class, 'store']);
 $router->get('/tasks/:id', [TaskController::class, 'show']);
+$router->delete('/tasks/:id', [TaskController::class, 'delete']);
 
 
 //受け取ったパスをもとに関数を呼ぶ
@@ -24,4 +25,3 @@ if (str_contains($path, "../")) {
 } else {
     $router->dispatch($path, $method);
 }
-

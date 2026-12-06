@@ -14,12 +14,29 @@ class Route
      */
     public function get(string $path, array $handler): void
     {
-        $this->routes["GET_" . $path] = $handler;
+        $this->routes[] = [
+            'method'  => 'GET',
+            'path'    => $path,
+            'handler' => $handler,
+        ];
     }
 
     public function post(string $path, array $handler): void
     {
-        $this->routes["POST_" . $path] = $handler;
+        $this->routes[] = [
+            'method'  => 'POST',
+            'path'    => $path,
+            'handler' => $handler,
+        ];
+    }
+
+    public function delete(string $path, array $handler): void
+    {
+        $this->routes[] = [
+            'method'  => 'DELETE',
+            'path'    => $path,
+            'handler' => $handler,
+        ];
     }
 
     /**
@@ -27,18 +44,28 @@ class Route
      */
     public function dispatch(string $path, string $method): void
     {
-        //pathのうち必要な情報以外はフィルターするようにする
-        $check = $method . "_" . $path;
-        if (array_key_exists($check, $this->routes)) {
-            //TaskControllerが入っている。
-            $class = new $this->routes[$check][0]();
-            call_user_func([$class, $this->routes[$check][1]]);
-            //対応するメソッドが入っている
-        } else {
-            errorOutput(404, 'Not Found');
-        }
-    }
+        $inputPath = explode("/", $path);
+        foreach ($this->routes as $key => $value) {
+            $routePath = explode("/", $value["path"]);
+            if (count($inputPath) !== count($routePath)) {
+                continue;
+            }
 
+            if (($value["method"] === $method) && ($routePath === $inputPath)) {
+                $class = new $value["handler"][0]();
+                call_user_func([$class, $value["handler"][1]]);
+                return;
+            } elseif (($value["method"] === $method) && ($inputPath[1] === $routePath[1]) && (isset($inputPath[2]) && $routePath[2] === ":id")) {
+                $class = new $value["handler"][0]();
+                if (is_numeric($inputPath[2])) {
+                    call_user_func([$class, $value["handler"][1]], (int)$inputPath[2]);
+                    return;
+                }
+            }
+        }
+
+        errorOutput(404, 'Not Found');
+    }
 
     /**
      * レスポンスをJSONとして出力する共通メソッド
