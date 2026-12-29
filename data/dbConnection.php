@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use Dom\Sqlite;
-
 class dbConnection
 {
 
@@ -47,7 +45,7 @@ class dbConnection
         } catch (PDOException $e) {
             http_response_code(400);
             header('Content-Type: application/json; charset=utf-8');
-            echo $e->getMessage();
+            echo json_encode($e->getMessage(), JSON_UNESCAPED_UNICODE);
             exit;
         }
     }
@@ -64,7 +62,7 @@ class dbConnection
             if ($task === false) {
                 http_response_code(404);
                 header('Content-Type: application/json; charset=utf-8');
-                echo "入力されたIDのレコードが存在しません";
+                echo json_encode("入力されたIDのレコードが存在しません", JSON_UNESCAPED_UNICODE);
                 exit;
             }
 
@@ -72,7 +70,68 @@ class dbConnection
         } catch (PDOException $e) {
             http_response_code(400);
             header('Content-Type: application/json; charset=utf-8');
-            echo $e->getMessage();
+            echo json_encode($e->getMessage(), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+
+    public function deleteTaskById(int $id): int
+    {
+
+        //$this->createDummyRecord();
+        try {
+            $stmt = $this->pdo->prepare("DELETE FROM tasks WHERE id = :id");
+            $stmt->execute(["id" => $id]);
+            $result = $stmt->rowCount();
+
+            if ($result === 0) {
+                http_response_code(404);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode("入力されたIDのレコードが存在しません", JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            return $result;
+        } catch (PDOException $e) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode($e->getMessage(), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
+
+    public function EditTaskById(int $id, string $name, string $status): array
+    {
+
+        //$this->createDummyRecord();
+        try {
+            if ($name === "") {
+                $stmt = $this->pdo->prepare("UPDATE tasks SET status = :status WHERE id = :id");
+                $stmt->execute(["id" => $id, "status" => $status]);
+            } elseif ($status === "") {
+                $stmt = $this->pdo->prepare("UPDATE tasks SET name = :name WHERE id = :id");
+                $stmt->execute(["id" => $id, "name" => $name]);
+            } else {
+                $stmt = $this->pdo->prepare("UPDATE tasks SET name = :name, status = :status WHERE id = :id");
+                $stmt->execute(["id" => $id, "name" => $name, "status" => $status]);
+            }
+
+            $selectStmt = $this->pdo->prepare("SELECT * FROM tasks WHERE id = :id");
+            $selectStmt->execute(["id" => $id]);
+            $task = $selectStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($task === false) {
+                http_response_code(404);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode("入力されたIDのレコードが存在しません", JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            return $task;
+        } catch (PDOException $e) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode($e->getMessage(), JSON_UNESCAPED_UNICODE);
             exit;
         }
     }
@@ -85,11 +144,15 @@ class dbConnection
             $stmt = $this->pdo->prepare('INSERT INTO tasks (name, status) VALUES (:name, "todo")');
             $stmt->execute(["name" => $name]);
         } catch (PDOException $e) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode($e->getMessage(), JSON_UNESCAPED_UNICODE);
+            exit;
         }
 
-        http_response_code(200);
+        http_response_code(201);
         header('Content-Type: application/json; charset=utf-8');
-        echo "成功";
+        echo json_encode("成功", JSON_UNESCAPED_UNICODE);
         exit;
     }
 

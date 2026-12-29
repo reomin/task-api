@@ -17,7 +17,7 @@ $router->get('/tasks', [TaskController::class, 'index']);
 $router->post('/tasks', [TaskController::class, 'store']);
 $router->get('/tasks/:id', [TaskController::class, 'show']);
 $router->delete('/tasks/:id', [TaskController::class, 'delete']);
-
+$router->patch('/tasks/:id', [TaskController::class, 'patch']);
 
 //受け取ったパスをもとに関数を呼ぶ
 if (str_contains($path, "../")) {

@@ -46,6 +46,45 @@ class TaskController
         exit;
     }
 
+    //Patch
+    public function patch(int $id): void
+    {
+        $httpBody = file_get_contents('php://input');
+        $data = json_decode($httpBody, true);
+
+        if (array_key_exists('name', $data) && array_key_exists('status', $data)) {
+            $name = $data['name'];
+            $status = $data['status'];
+        } elseif (array_key_exists('name', $data)) {
+            $name = $data['name'];
+            $status = "";
+        } elseif (array_key_exists('status', $data)) {
+            $status = $data['status'];
+            $name = "";
+        } else {
+            errorOutput(400, "リクエストボディにnameもしくはstatusが含まれていません");
+        }
+
+        $db = new dbConnection();
+        $result = $db->EditTaskById($id, $name, $status);
+
+        http_response_code(200);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    //Delete
+    public function delete(int $id): void
+    {
+        $db = new dbConnection();
+        $result = $db->deleteTaskById($id);
+
+        http_response_code(204);
+        header('Content-Type: application/json; charset=utf-8');
+        exit;
+    }
+
 
     //dummy用のcurl
     //curl -X POST localhost:8000/tasks -H "Content-Type: application/json" -d '{"name":"test","status":"todo"}'

@@ -39,6 +39,15 @@ class Route
         ];
     }
 
+    public function patch(string $path, array $handler): void
+    {
+        $this->routes[] = [
+            'method'  => 'PATCH',
+            'path'    => $path,
+            'handler' => $handler,
+        ];
+    }
+
     /**
      * リクエストを解析し、マッチするハンドラーを実行する
      */
